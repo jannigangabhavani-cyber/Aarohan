@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASR Tribal Scholarship Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+.track-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.track-row input{flex:1;min-width:220px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+.tstep{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);font-size:14px}
+.tstep:last-child{border-bottom:0}
+.tstep .ti{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--bg);flex:none}
+.tstep.done .ti{background:var(--g500);color:#fff}
+.tstep.done b{color:var(--g700)}
+.tstep small{display:block;color:var(--muted)}
+:root{
+  --g900:#0b3d2e;--g800:#0f5132;--g700:#146c43;--g500:#2e9e6b;
+  --gold:#f2b134;--earth:#c8742b;
+  --bg:#f3f6f4;--card:#fff;--text:#1c2b25;--muted:#6a7b73;--line:#e3ebe6;
+  --red:#dc2626;--blue:#2563eb;--amber:#d97706;
+  --shadow:0 8px 24px rgba(11,61,46,.09);--radius:16px;--side:290px;
+}
+body.dark{
+  --bg:#0e1814;--card:#16241e;--text:#e6f1ea;--muted:#93aa9e;--line:#24372e;
+  --shadow:0 8px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:"Inter",sans-serif;line-height:1.5;transition:background .3s}
+h1,h2,h3,h4{font-family:"Poppins",sans-serif}
+button,input,select,textarea{font:inherit}
+button{border:0;cursor:pointer}
+
+/* ===== Sidebar ===== */
+.sidebar{
+  position:fixed;inset:0 auto 0 0;width:var(--side);z-index:50;
+  display:flex;flex-direction:column;padding:22px 16px;color:#fff;
+  background:linear-gradient(180deg,rgba(11,61,46,.97),rgba(8,45,33,.99)),
+  url("https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=600&q=60") center/cover;
+  border-right:4px solid var(--gold);overflow-y:auto;transition:transform .3s;
+}
+.brand{display:flex;gap:12px;align-items:center;padding:0 6px 18px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:18px}
+.logo{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:24px;flex:none;background:linear-gradient(135deg,var(--gold),var(--earth))}
+.brand h2{font-size:16px;line-height:1.2}
+.brand small{display:block;margin-top:3px;font-size:11px;color:#b7dbca;line-height:1.3}
+.menu-label{font-size:11px;letter-spacing:1.5px;color:#8fb8a4;margin:14px 10px 8px}
+.menu a{
+  display:flex;align-items:center;gap:13px;padding:13px 14px;margin-bottom:4px;border-radius:11px;
+  color:#fff;text-decoration:none;font-size:15px;font-weight:500;transition:.2s;position:relative;
+}
+.menu a .ico{font-size:19px;width:24px;text-align:center}
+.menu a:hover{background:rgba(255,255,255,.1)}
+.menu a.active{background:linear-gradient(135deg,var(--gold),#e8912b);color:#2b1a00;font-weight:600;box-shadow:0 6px 16px rgba(242,177,52,.3)}
+.badge{margin-left:auto;background:var(--red);color:#fff;font-size:11px;min-width:20px;height:20px;border-radius:20px;display:grid;place-items:center;padding:0 6px}
+.assist{margin-top:auto;padding:16px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06)}
+.assist h4{color:var(--gold);font-size:14px;margin-bottom:6px}
+.assist p{font-size:13px;margin-bottom:12px;color:#e3f2ea}
+.assist button{width:100%;padding:10px;border-radius:9px;background:#fff;color:var(--g900);font-weight:600}
+
+/* ===== Main ===== */
+.main{margin-left:var(--side);min-height:100vh}
+.topbar{
+  position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;
+  padding:14px 30px;background:var(--card);border-bottom:1px solid var(--line);
+}
+.menu-toggle{display:none;width:42px;height:42px;border-radius:11px;background:var(--bg);font-size:20px;color:var(--text)}
+.search{flex:1;max-width:420px;position:relative}
+.search input{width:100%;padding:11px 14px 11px 40px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--text);outline:none}
+.search input:focus{border-color:var(--g500);box-shadow:0 0 0 3px rgba(46,158,107,.15)}
+.search span{position:absolute;left:13px;top:50%;transform:translateY(-50%)}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:12px}
+.icon-btn{width:44px;height:44px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:19px;position:relative}
+.icon-btn .dot{position:absolute;top:8px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--red)}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--g700);color:#fff;font-weight:700;display:grid;place-items:center}
+
+.page{display:none;padding:28px 30px 50px;max-width:1380px;animation:fade .4s}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.page-head{margin-bottom:20px}
+.page-head h2{font-size:25px}
+.page-head p{color:var(--muted);font-size:14px}
+
+/* ===== Hero slider ===== */
+.hero{position:relative;height:370px;border-radius:22px;overflow:hidden;margin-bottom:22px;box-shadow:0 15px 40px rgba(11,61,46,.25);color:#fff}
+.slide{position:absolute;inset:0;display:flex;align-items:center;padding:0 44px;opacity:0;pointer-events:none;transition:opacity .8s;background-size:cover;background-position:center}
+.slide.on{opacity:1;pointer-events:auto;z-index:1}
+.slide::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,44,31,.92),rgba(5,44,31,.35))}
+.slide>div{position:relative;max-width:680px}
+.tag{display:inline-block;margin-bottom:14px;padding:6px 14px;color:#ffe29b;border:1px solid rgba(242,177,52,.6);border-radius:30px;background:rgba(242,177,52,.14);font-size:12px}
+.hero h1{font-size:clamp(26px,3.6vw,42px);line-height:1.2;margin-bottom:12px;text-transform:uppercase}
+.hero h1 span{color:var(--gold)}
+.hero p{color:#e0f0e7;margin-bottom:22px;max-width:560px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:11px;font-weight:600;transition:.2s;text-decoration:none;font-size:14px}
+.btn:hover{transform:translateY(-2px)}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#e8912b);color:#2b1a00}
+.btn-ghost{color:#fff;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.13)}
+.btn-green{background:var(--g800);color:#fff}
+.dots{position:absolute;right:28px;bottom:20px;display:flex;gap:8px;z-index:2}
+.dots i{width:10px;height:10px;border-radius:10px;background:rgba(255,255,255,.5);cursor:pointer;transition:.3s}
+.dots i.on{width:28px;background:var(--gold)}
+
+/* ===== Ticker ===== */
+.ticker{display:flex;align-items:center;overflow:hidden;border-radius:12px;background:linear-gradient(90deg,#6b1f10,#9a3412);color:#fff;margin-bottom:28px}
+.ticker b{padding:14px 20px;background:rgba(0,0,0,.25);font-size:13px;white-space:nowrap}
+.ticker-track{overflow:hidden;flex:1}
+.ticker-inner{display:inline-block;white-space:nowrap;padding-left:100%;animation:scroll 28s linear infinite;font-size:14px;font-weight:500}
+.ticker-inner span{margin-right:50px}
+@keyframes scroll{to{transform:translateX(-100%)}}
+
+/* ===== Image cards ===== */
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.icard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;transition:.25s}
+.icard:hover{transform:translateY(-5px);border-color:var(--gold)}
+.icard-img{position:relative;height:160px;background-size:cover;background-position:center}
+.icard-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(5,44,31,.8))}
+.chip{position:absolute;z-index:1;left:14px;bottom:12px;background:var(--gold);color:#2b1a00;font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px}
+.icard-body{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1}
+.icard-body h3{font-size:17px;margin-bottom:6px}
+.icard-body p{font-size:13px;color:var(--muted);margin-bottom:12px}
+.icard-body ul{list-style:none;display:grid;gap:6px;font-size:13px;margin-bottom:16px}
+.icard-body li::before{content:"✓";color:var(--g500);font-weight:700;margin-right:7px}
+.icard-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.amount{font-family:"Poppins",sans-serif;font-weight:700;font-size:18px;color:var(--g700)}
+.amount small{display:block;font-family:"Inter",sans-serif;font-weight:400;font-size:11px;color:var(--muted)}
+body.dark .amount{color:var(--gold)}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin:28px 0}
+.stat{position:relative;height:130px;border-radius:var(--radius);overflow:hidden;color:#fff;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;background-size:cover;background-position:center;box-shadow:var(--shadow)}
+.stat::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,44,31,.25),rgba(5,44,31,.88))}
+.stat *{position:relative}
+.stat b{font-family:"Poppins",sans-serif;font-size:28px}
+.stat span{font-size:13px;color:#d7ebe0}
+
+/* ===== Alerts ===== */
+.alerts-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:14px}
+.restore{padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:13px}
+.alert{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:13px;margin-bottom:12px;border:1px solid;position:relative}
+.alert .ai{font-size:22px}
+.alert h4{font-size:15px;font-family:"Inter",sans-serif;font-weight:600}
+.alert p{font-size:13px;color:var(--muted)}
+.alert .x{margin-left:auto;background:none;font-size:20px;color:var(--muted)}
+.alert.red{background:rgba(220,38,38,.07);border-color:rgba(220,38,38,.3)}
+.alert.amber{background:rgba(217,119,6,.08);border-color:rgba(217,119,6,.3)}
+.alert.blue{background:rgba(37,99,235,.07);border-color:rgba(37,99,235,.3)}
+.alert.green{background:rgba(46,158,107,.09);border-color:rgba(46,158,107,.35)}
+
+/* ===== Progress ===== */
+<section class="page" id="page-progress">
+  <div class="page-head"><h2>My Progress</h2><p>Enter your Application ID to check your status.</p></div>
+  <div class="track-row">
+    <input id="progressId" type="text" placeholder="Example: ASR/MAN/26/123456789">
+    <button class="btn btn-gold" type="button" onclick="checkStatus()">Check Status</button>
+  </div>
+  <div class="table-card" id="progressResult"></div>
+  <p style="margin-top:20px"><a href="#home" onclick="go('home');return false">← Back to Home</a></p>
+</section>
+
+/* ===== Form ===== */
+.form-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px}
+.selected{display:none;align-items:center;justify-content:space-between;gap:15px;margin-bottom:22px;padding:15px 18px;border-left:5px solid var(--gold);border-radius:11px;background:rgba(242,177,52,.12)}
+.selected.show{display:flex}
+.selected small{display:block;color:var(--muted)}
+.gt{margin:26px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line);color:var(--g700);font-size:16px}
+body.dark .gt{color:var(--gold)}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+.field.full{grid-column:1/-1}
+.field label{display:block;margin-bottom:6px;font-size:13px;font-weight:600}
+.req{color:var(--red)}
+.field input,.field select,.field textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);outline:none}
+.field textarea{min-height:90px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--g500);box-shadow:0 0 0 3px rgba(46,158,107,.15)}
+.help{display:block;margin-top:5px;font-size:11px;color:var(--muted)}
+.check{display:flex;gap:9px;margin:24px 0 18px;font-size:13px;align-items:flex-start}
+.check input{width:17px;height:17px;margin-top:2px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.reset{padding:12px 22px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-weight:600}
+
+/* ===== Table ===== */
+.table-card{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+table{width:100%;min-width:760px;border-collapse:collapse;font-size:13px}
+th,td{padding:13px 15px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);background:var(--bg)}
+.status{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;color:var(--blue);background:rgba(37,99,235,.12)}
+.abtn{padding:6px 10px;margin-right:5px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--g700);font-size:12px}
+.abtn.del{color:var(--red)}
+.empty{padding:36px;text-align:center;color:var(--muted)}
+
+/* ===== About / Help ===== */
+.split{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;margin-bottom:26px}
+.about-img{min-height:300px;border-radius:var(--radius);background-size:cover;background-position:center;box-shadow:var(--shadow)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow)}
+.panel h3{margin-bottom:10px}
+.panel p{color:var(--muted);font-size:14px;margin-bottom:10px}
+.faq{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.faq button{width:100%;text-align:left;padding:15px 18px;background:none;color:var(--text);font-weight:600;display:flex;justify-content:space-between;font-size:14px}
+.faq div{max-height:0;overflow:hidden;padding:0 18px;color:var(--muted);font-size:13px;transition:.3s}
+.faq.open div{max-height:200px;padding:0 18px 16px}
+.faq.open button span{transform:rotate(45deg)}
+.faq button span{transition:.2s}
+/* ---------- progress tracker ---------- */
+function checkStatus(){
+  const id=$("progressId").value.trim().toUpperCase();
+  const box=$("progressResult");
+  if(!id){toast("Please enter your Application ID.");$("progressId").focus();return}
+  const a=apps.find(x=>x.id.toUpperCase()===id);
+  if(!a){
+    box.innerHTML=`<div class="empty">No application found for <b>${esc(id)}</b>. Check the ID in "My Applications".</div>`;
+    return;
+  }
+  const stages=[
+    ["Application Submitted","Submitted on "+a.submittedOn,true],
+    ["Verification","Pending",false],
+    ["Approval","Pending",false],
+    ["Amount Released","Pending",false]
+  ];
+  box.innerHTML=`<div class="tstep"><div><b>${esc(a.studentName)}</b><small>${esc(a.scheme)} • ${esc(a.id)}</small></div></div>`+
+    stages.map(s=>`<div class="tstep ${s[2]?"done":""}"><span class="ti">${s[2]?"✓":"⏳"}</span><div><b>${s[0]}</b><small>${esc(s[1])}</small></div></div>`).join("");
+}
+$("progressId").addEventListener("keydown",e=>{if(e.key==="Enter")checkStatus()});
+
+/* ===== Modal / toast ===== */
+.modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.55)}
+.modal.show{display:flex}
+.mbox{width:min(570px,100%);max-height:85vh;overflow:auto;padding:25px;background:var(--card);border-radius:17px}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.close{width:35px;height:35px;border-radius:50%;background:var(--bg);color:var(--text);font-size:20px}
+.drow{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.drow strong{color:var(--muted)}
+.toast{position:fixed;right:24px;bottom:24px;z-index:200;max-width:360px;padding:13px 18px;color:#fff;background:var(--g900);border-left:5px solid var(--gold);border-radius:11px;box-shadow:0 12px 30px rgba(0,0,0,.25);opacity:0;transform:translateY(80px);transition:.35s}
+.toast.show{opacity:1;transform:none}
+footer{padding:22px;text-align:center;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
+.hide{display:none!important}
+
+@media(max-width:980px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.5)}
+  .main{margin-left:0}
+  .menu-toggle{display:block}
+  .split{grid-template-columns:1fr}
+  .topbar,.page{padding-left:16px;padding-right:16px}
+  .slide{padding:0 22px}
+  .hero{height:420px}
+}
+@media(max-width:640px){
+  .fgrid{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .drow{grid-template-columns:1fr;gap:2px}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= SIDEBAR ================= -->
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="logo">🏹</div>
+    <div>
+      <h2>ASR Tribal Scholarship</h2>
+      <small>Education • Empowerment • Equality</small>
+    </div>
+  </div>
+
+  <div class="menu-label">MAIN</div>
+  <nav class="menu">
+    <a href="#home" data-page="home" class="active"><span class="ico">🏠</span>Home</a>
+    <a href="#about" data-page="about"><span class="ico">ℹ️</span>About</a>
+    <a href="#scholarships" data-page="scholarships"><span class="ico">🎓</span>Scholarships</a>
+    <a href="#registration" data-page="registration"><span class="ico">📝</span>Registration</a>
+    <a href="#applications" data-page="applications"><span class="ico">📄</span>My Applications</a>
+  </nav>
+
+  <div class="menu-label">EXPLORE</div>
+  <nav class="menu">
+    <a href="#benefits" data-page="benefits"><span class="ico">🌟</span>Matter of Benefits</a>
+    <a href="#help" data-page="help"><span class="ico">💬</span>Help &amp; Support</a>
+  </nav>
+
+  <div class="assist">
+    <h4>Need assistance?</h4>
+    <p>Call the helpline between 10 AM – 5 PM, Mon–Sat.</p>
+    <button type="button" onclick="go('help')">Contact Support</button>
+  </div>
+</aside>
+
+<!-- ================= MAIN ================= -->
+<div class="main">
+  <div class="topbar">
+    <button class="menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
+    <div class="search">
+      <span>🔍</span>
+      <input id="searchInput" type="search" placeholder="Search scholarships, application ID...">
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="themeBtn" title="Dark mode">🌙</button>
+      <button class="icon-btn" onclick="go('home');document.getElementById('alertsBox').scrollIntoView({behavior:'smooth'})" title="Alerts">🔔<i class="dot"></i></button>
+    </div>
+  </div>
+
+  <!-- ============ HOME ============ -->
+  <section class="page active" id="page-home">
+    <div class="hero" id="hero">
+      <div class="slide on" data-img="photo-1448375240586-882707db888b">
+        <div>
+          <span class="tag">🌿 Academic Year 2026 – 27 • Applications Open</span>
+          <h1>Welcome to <span>ASR Students Scholarship Portal!</span></h1>
+          <p>Apply for tribal scholarships, track every stage of your application and receive benefits directly — all in one simple portal.</p>
+          <a class="btn btn-gold" href="#registration" onclick="go('registration');return false">🎓 Apply for Scholarship</a>
+          <a class="btn btn-ghost" href="#progress" onclick="go('progress');return false">View My Progress</a>
+        </div>
+      </div>
+      <div class="slide" data-img="photo-1523050854058-8df90110c9f1">
+        <div>
+          <span class="tag">🎓 Post-Matric • Higher Education</span>
+          <h1>Small Support, <span>Big Dream!</span></h1>
+          <p>Tuition reimbursement and maintenance support for tribal students in degree, PG and research programmes.</p>
+          <a class="btn btn-gold" href="#scholarships" onclick="go('scholarships');return false">Explore Scholarships</a>
+        </div>
+      </div>
+      <div class="slide" data-img="photo-1503676260728-1c00da094a0b">
+        <div>
+          <span class="tag">📚 Pre-Matric • Classes 1 – 10</span>
+          <h1>Every Child <span>Deserves a Classroom</span></h1>
+          <p>Financial assistance that keeps young learners in school and moving forward.</p>
+          <a class="btn btn-gold" href="#benefits" onclick="go('benefits');return false">See Benefits</a>
+        </div>
+      </div>
+      <div class="dots" id="dots"></div>
+    </div>
+
+    <div class="ticker">
+      <b>📣 LATEST</b>
+      <div class="ticker-track">
+        <div class="ticker-inner">
+          <span>⚠️ Last date for Post-Matric Scholarship 2026-27 is 31 December 2026</span>
+          <span>📄 Upload Income &amp; Community certificates before verification</span>
+          <span>🏦 Link your Aadhaar with your bank account to receive benefits</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat" data-img="photo-1522202176988-66273c2fd55f"><b>12,480</b><span>Students supported</span></div>
+      <div class="stat" data-img="photo-1509062522246-3755977927d7"><b>4</b><span>Active schemes</span></div>
+      <div class="stat" data-img="photo-1497633762265-9d179a990aa6"><b>₹4.2 Cr</b><span>Disbursed this year</span></div>
+      <div class="stat" data-img="photo-1454165804606-c3d57bc86b40"><b>31 Dec</b><span>Last date to apply</span></div>
+    </div>
+
+    <div id="alertsBox">
+      <div class="alerts-head">
+        <div class="page-head" style="margin:0">
+          <h2>Alerts &amp; Notifications</h2>
+          <p>Important updates about your application</p>
+        </div>
+        <button class="restore" onclick="restoreAlerts()">Restore all</button>
+      </div>
+      <div id="alertList"></div>
+    </div>
+
+    <div class="page-head" style="margin-top:30px"><h2>Featured Scholarships</h2><p>Quick look at what is open right now.</p></div>
+    <div class="grid" id="featuredGrid"></div>
+  </section>
+<!-- ============ PROGRESS ============ -->
+<section class="page" id="page-progress">
+  <div style="padding:30px; max-width:800px; margin:auto;">
+    <h2>My Progress</h2>
+    <p>Enter your Application ID to check your status.</p>
+    <input type="text" placeholder="Enter Application ID" style="padding:12px; width:70%; border-radius:8px; border:1px solid #ccc;">
+    <button style="padding:12px 20px; background:#f5b301; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">Check Status</button>
+    <div style="margin-top:30px; background:#fff; padding:20px; border-radius:12px;">
+      <p>✅ <b>Application Submitted</b></p>
+      <p>⏳ <b>Verification Pending</b></p>
+      <p>⏳ <b>Approval Pending</b></p>
+      <p>⏳ <b>Amount Released</b></p>
+    </div>
+    <br>
+    <a href="#home" onclick="go('home');return false">← Back to Home</a>
+  </div>
+</section>
+
+  <!-- ============ ABOUT ============ -->
+  <section class="page" id="page-about">
+    <div class="page-head"><h2>About the Portal</h2><p>Who we are and what we do for tribal students.</p></div>
+    <div class="split">
+      <div class="about-img" data-img="photo-1522202176988-66273c2fd55f"></div>
+      <div class="panel">
+        <h3>ASR Tribal Scholarship</h3>
+        <p>The ASR Tribal Scholarship Portal is a single window for tribal students to discover schemes, apply online, track every stage and receive benefits directly in their bank accounts.</p>
+        <p>Our motto — <b>Education • Empowerment • Equality</b> — guides every scheme, from school-going children to research scholars.</p>
+        <p>The portal works together with schools, colleges, hostels and the district welfare offices to verify and process applications quickly and transparently.</p>
+      </div>
+    </div>
+    <div class="grid" id="aboutGrid"></div>
+  </section>
+
+  <!-- ============ SCHOLARSHIPS ============ -->
+  <section class="page" id="page-scholarships">
+    <div class="page-head"><h2>Available Scholarships</h2><p>Select a scheme and click Apply Now to open the application form.</p></div>
+    <div class="grid" id="schemeGrid"></div>
+    <div class="empty hide" id="noResult">No scholarship matches your search.</div>
+  </section>
+
+  <!-- ============ REGISTRATION ============ -->
+  <section class="page" id="page-registration">
+    <div class="page-head"><h2>Registration Progress</h2><p>Complete every stage to finish your application.</p></div>
+    <div class="steps" id="steps"></div>
+
+    <div class="page-head"><h2>Scholarship Application</h2><p>Enter the student's details and submit the application.</p></div>
+    <div class="form-card">
+      <div class="selected" id="selBox">
+        <div><small>Selected scholarship</small><strong id="selText">No scholarship selected</strong></div>
+        <button type="button" class="reset" onclick="clearScheme()">Change</button>
+      </div>
+      <p class="help" style="margin-bottom:10px">Fields marked <span class="req">*</span> are mandatory. Documents are validated in the browser and are not stored.</p>
+
+      <form id="form">
+        <h4 class="gt" style="margin-top:6px">Scholarship Details</h4>
+        <div class="fgrid">
+          <div class="field full">
+            <label for="schemeSelect">Scholarship Scheme <span class="req">*</span></label>
+            <select id="schemeSelect" required><option value="">Select a scholarship</option></select>
+          </div>
+        </div>
+
+        <h4 class="gt">Personal Details</h4>
+        <div class="fgrid">
+          <div class="field"><label for="studentName">Student Name <span class="req">*</span></label><input id="studentName" required autocomplete="name"></div>
+          <div class="field"><label for="fatherName">Father/Guardian Name <span class="req">*</span></label><input id="fatherName" required></div>
+          <div class="field"><label for="dob">Date of Birth <span class="req">*</span></label><input id="dob" type="date" required></div>
+          <div class="field"><label for="gender">Gender <span class="req">*</span></label>
+            <select id="gender" required><option value="">Select gender</option><option>Male</option><option>Female</option><option>Other</option><option>Prefer not to say</option></select></div>
+          <div class="field"><label for="mobile">Mobile Number <span class="req">*</span></label><input id="mobile" type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number" required></div>
+          <div class="field"><label for="email">Email Address</label><input id="email" type="email"></div>
+          <div class="field"><label for="aadhaar">Aadhaar Number <span class="req">*</span></label><input id="aadhaar" inputmode="numeric" maxlength="12" pattern="[0-9]{12}" placeholder="12-digit Aadhaar number" required></div>
+          <div class="field"><label for="community">Community/Tribe <span class="req">*</span></label><input id="community" required></div>
+          <div class="field full"><label for="address">Residential Address <span class="req">*</span></label><textarea id="address" required></textarea></div>
+        </div>
+
+        <h4 class="gt">Academic Details</h4>
+        <div class="fgrid">
+          <div class="field"><label for="institution">School/College Name <span class="req">*</span></label><input id="institution" required></div>
+          <div class="field"><label for="course">Class/Course <span class="req">*</span></label><input id="course" placeholder="Example: Class 10 or B.Sc" required></div>
+          <div class="field"><label for="year">Current Year <span class="req">*</span></label>
+            <select id="year" required><option value="">Select year</option><option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option><option>5th Year</option><option>School Student</option><option>Research Scholar</option></select></div>
+          <div class="field"><label for="marks">Previous Exam Percentage <span class="req">*</span></label><input id="marks" type="number" min="0" max="100" step="0.01" required></div>
+          <div class="field"><label for="income">Annual Family Income <span class="req">*</span></label><input id="income" type="number" min="0" required></div>
+          <div class="field"><label for="admissionNumber">Admission Number</label><input id="admissionNumber"></div>
+        </div>
+
+        <h4 class="gt">Bank Details</h4>
+        <div class="fgrid">
+          <div class="field"><label for="accountHolder">Account Holder Name <span class="req">*</span></label><input id="accountHolder" required></div>
+          <div class="field"><label for="accountNumber">Bank Account Number <span class="req">*</span></label><input id="accountNumber" inputmode="numeric" pattern="[0-9]{8,18}" required></div>
+          <div class="field"><label for="ifsc">IFSC Code <span class="req">*</span></label><input id="ifsc" maxlength="11" pattern="[A-Za-z]{4}0[A-Za-z0-9]{6}" placeholder="Example: SBIN0001234" required></div>
+          <div class="field"><label for="bankName">Bank Name <span class="req">*</span></label><input id="bankName" required></div>
+        </div>
+
+        <h4 class="gt">Upload Documents</h4>
+        <div class="fgrid">
+          <div class="field"><label for="communityCertificate">Community Certificate <span class="req">*</span></label><input id="communityCertificate" type="file" accept=".pdf,.jpg,.jpeg,.png" required><small class="help">PDF, JPG or PNG – maximum 2 MB.</small></div>
+          <div class="field"><label for="incomeCertificate">Income Certificate <span class="req">*</span></label><input id="incomeCertificate" type="file" accept=".pdf,.jpg,.jpeg,.png" required><small class="help">PDF, JPG or PNG – maximum 2 MB.</small></div>
+          <div class="field"><label for="marksMemo">Previous Marks Memo <span class="req">*</span></label><input id="marksMemo" type="file" accept=".pdf,.jpg,.jpeg,.png" required><small class="help">PDF, JPG or PNG – maximum 2 MB.</small></div>
+          <div class="field"><label for="bankPassbook">Bank Passbook <span class="req">*</span></label><input id="bankPassbook" type="file" accept=".pdf,.jpg,.jpeg,.png" required><small class="help">PDF, JPG or PNG – maximum 2 MB.</small></div>
+        </div>
+
+        <label class="check"><input id="declaration" type="checkbox" required><span>I declare that the information provided is correct and the uploaded documents belong to the applicant.</span></label>
+
+        <div class="actions">
+          <button class="btn btn-gold" type="submit">Submit Application</button>
+          <button class="reset" type="reset">Clear Form</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ APPLICATIONS ============ -->
+  <section class="page" id="page-applications">
+    <div class="page-head"><h2>My Submitted Applications</h2><p>Only applications submitted through the registration form appear here.</p></div>
+    <div class="table-card">
+      <table>
+        <thead><tr><th>Application ID</th><th>Student</th><th>Scholarship</th><th>Submitted On</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="appBody"></tbody>
+      </table>
+      <div class="empty" id="emptyState">No application has been submitted yet.</div>
+    </div>
+  </section>
+
+  <!-- ============ BENEFITS ============ -->
+  <section class="page" id="page-benefits">
+    <div class="page-head"><h2>Matter of Benefits</h2><p>What every selected student receives under the ASR Tribal Scholarship.</p></div>
+    <div class="grid" id="benefitGrid"></div>
+  </section>
+
+  <!-- ============ HELP ============ -->
+  <section class="page" id="page-help">
+    <div class="page-head"><h2>Help &amp; Support</h2><p>We are here to help you at every step.</p></div>
+    <div class="grid" id="helpGrid" style="margin-bottom:30px"></div>
+
+    <div class="page-head"><h2>Frequently Asked Questions</h2></div>
+    <div id="faqList"></div>
+  </section>
+
+  <footer>ASR Tribal Scholarship Portal – Demonstration interface</footer>
+</div>
+
+<div class="modal" id="modal">
+  <div class="mbox">
+    <div class="mhead"><h3>Application Details</h3><button class="close" onclick="closeModal()">×</button></div>
+    <div id="details"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- helpers ---------- */
+const IMG = id => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=70`;
+const FALLBACK = "linear-gradient(135deg,#146c43,#c8742b)";
+function bg(el, id){ el.style.backgroundImage = `url('${IMG(id)}'), ${FALLBACK}`; }
+function esc(v){return String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;")}
+const $ = id => document.getElementById(id);
+function applyBgs(root=document){ root.querySelectorAll("[data-img]").forEach(el=>bg(el, el.dataset.img)); }
+
+/* ---------- data ---------- */
+const schemes = [
+  {title:"Pre-Matric Scholarship",tag:"Classes 1-10",img:"photo-1503676260728-1c00da094a0b",
+   desc:"Financial assistance for tribal students studying in school.",
+   points:["Minimum 75% attendance","Recognised school","Income certificate required"],amount:"₹6,000",period:"per year"},
+  {title:"Post-Matric Scholarship",tag:"Intermediate & Degree",img:"photo-1523050854058-8df90110c9f1",
+   desc:"Tuition fee reimbursement and maintenance assistance.",
+   points:["Passed Class 10 or 12","Community certificate required","Aadhaar-linked bank account"],amount:"₹24,000",period:"per year"},
+  {title:"Higher Education Fellowship",tag:"PG & Research",img:"photo-1524178232363-1fb2b075b655",
+   desc:"Support for postgraduate and research studies.",
+   points:["Recognised institution","Minimum 60% marks","Income certificate required"],amount:"₹48,000",period:"per year"},
+  {title:"Hostel and Mess Support",tag:"All Levels",img:"photo-1555854877-bab0e564b8d5",
+   desc:"Residential, food and hostel maintenance assistance.",
+   points:["Government hostel resident","Institution verification","Warden recommendation"],amount:"₹12,000",period:"per year"}
+];
+
+const aboutCards = [
+  {t:"Our Mission",tag:"Purpose",img:"photo-1509062522246-3755977927d7",d:"Remove financial barriers so every tribal child can complete school and pursue higher education."},
+  {t:"Our Vision",tag:"Future",img:"photo-1523050854058-8df90110c9f1",d:"A generation of tribal graduates, researchers and leaders who uplift their own communities."},
+  {t:"Who Can Apply",tag:"Eligibility",img:"photo-1522202176988-66273c2fd55f",d:"Students belonging to notified Scheduled Tribes with valid community and income certificates."},
+  {t:"Transparent Process",tag:"Trust",img:"photo-1454165804606-c3d57bc86b40",d:"Online application, document verification and direct bank transfer with real-time tracking."}
+];
+
+const benefits = [
+  {t:"Tuition Fee Reimbursement",tag:"Education",img:"photo-1524178232363-1fb2b075b655",d:"Full or partial course fee refund for recognised institutions."},
+  {t:"Maintenance Allowance",tag:"Monthly",img:"photo-1497633762265-9d179a990aa6",d:"Monthly allowance for books, stationery and daily academic needs."},
+  {t:"Hostel & Mess Support",tag:"Residential",img:"photo-1555854877-bab0e564b8d5",d:"Support for accommodation and food for students staying in hostels."},
+  {t:"Direct Bank Transfer",tag:"DBT",img:"photo-1454165804606-c3d57bc86b40",d:"Benefits credited straight to the Aadhaar-linked account of the student."},
+  {t:"Special Coaching",tag:"Skills",img:"photo-1522202176988-66273c2fd55f",d:"Free coaching for competitive exams and skill development programmes."},
+  {t:"Research Contingency",tag:"Research",img:"photo-1509062522246-3755977927d7",d:"Annual contingency grant for fellows and research scholars."}
+];
+
+const helpCards = [
+  {t:"Helpline",tag:"10 AM – 5 PM",img:"photo-1521791136064-7986c2920216",d:"Call 1800-000-0000 (toll free) Monday to Saturday."},
+  {t:"Email Support",tag:"24 × 7",img:"photo-1454165804606-c3d57bc86b40",d:"Write to support@asrscholarship.example – we reply within 2 working days."},
+  {t:"Visit Welfare Office",tag:"In person",img:"photo-1522202176988-66273c2fd55f",d:"Meet the District Tribal Welfare Officer for document and verification help."}
+];
+
+const faqs = [
+  ["Who is eligible to apply?","Students belonging to a notified Scheduled Tribe, studying in a recognised institution, with a valid community and income certificate."],
+  ["Which documents are required?","Community certificate, income certificate, previous marks memo and bank passbook – each in PDF, JPG or PNG format under 2 MB."],
+  ["What is the last date to apply?","Post-Matric Scholarship 2026-27 closes on 31 December 2026."],
+  ["When will I receive the money?","After verification by the institution and district office, the amount is credited directly to your Aadhaar-linked bank account."],
+  ["My document was rejected. What now?","Re-upload a clear PDF (max 2 MB) within 5 days from the notification."]
+];
+
+const alertsData = [
+  {c:"red",i:"⛔",t:"Document rejected: Income Certificate",p:"The uploaded file is unclear. Please re-upload a clear PDF (max 2 MB) within 5 days."},
+  {c:"amber",i:"⏰",t:"Deadline approaching",p:"Post-Matric Scholarship closes on 31 Dec 2026. Complete your pending application now."},
+  {c:"blue",i:"ℹ️",t:"Bank verification in progress",p:"Your bank account details are being verified by the district welfare office."},
+  {c:"green",i:"✅",t:"Profile verified",p:"Your personal and caste details have been successfully verified."}
+];
+
+const stepsData = [
+  {t:"Profile",d:"Verified",img:"photo-1522202176988-66273c2fd55f",s:"done"},
+  {t:"Documents",d:"Re-upload needed",img:"photo-1454165804606-c3d57bc86b40",s:"now"},
+  {t:"Bank Verification",d:"In progress",img:"photo-1497633762265-9d179a990aa6",s:""},
+  {t:"Institution Check",d:"Pending",img:"photo-1509062522246-3755977927d7",s:""},
+  {t:"Sanction",d:"Pending",img:"photo-1523050854058-8df90110c9f1",s:""}
+];
+
+/* ---------- navigation ---------- */
+const pages = ["home","about","scholarships","registration","applications","progress","benefits","help"];
+function go(name){
+  if(!pages.includes(name)) name="home";
+  pages.forEach(p=>$("page-"+p).classList.toggle("active",p===name));
+  document.querySelectorAll(".menu a").forEach(a=>a.classList.toggle("active",a.dataset.page===name));
+  history.replaceState(null,"","#"+name);
+  $("sidebar").classList.remove("open");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll(".menu a").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();go(a.dataset.page)}));
+$("menuToggle").onclick=()=>$("sidebar").classList.toggle("open");
+document.addEventListener("click",e=>{
+  const sb=$("sidebar");
+  if(sb.classList.contains("open") && !sb.contains(e.target) && e.target!==$("menuToggle")) sb.classList.remove("open");
+});
+
+/* ---------- theme ---------- */
+$("themeBtn").onclick=()=>{
+  document.body.classList.toggle("dark");
+  const d=document.body.classList.contains("dark");
+  $("themeBtn").textContent=d?"☀️":"🌙";
+  try{localStorage.setItem("asrTheme",d?"dark":"light")}catch(e){}
+};
+try{ if(localStorage.getItem("asrTheme")==="dark"){document.body.classList.add("dark");$("themeBtn").textContent="☀️"} }catch(e){}
+
+/* ---------- hero slider ---------- */
+const slides=[...document.querySelectorAll(".slide")];
+let cur=0,timer;
+slides.forEach((s,i)=>{
+  s.style.backgroundImage=`url('${IMG(s.dataset.img)}'), ${FALLBACK}`;
+  const d=document.createElement("i");
+  d.onclick=()=>{show(i);restart()};
+  $("dots").appendChild(d);
+});
+function show(i){
+  cur=i;
+  slides.forEach((s,k)=>s.classList.toggle("on",k===i));
+  [...$("dots").children].forEach((d,k)=>d.classList.toggle("on",k===i));
+}
+function restart(){clearInterval(timer);timer=setInterval(()=>show((cur+1)%slides.length),5500)}
+show(0);restart();
+
+/* ---------- card renderers ---------- */
+function infoCard(c){
+  return `<article class="icard">
+    <div class="icard-img" data-img="${c.img}"><span class="chip">${esc(c.tag)}</span></div>
+    <div class="icard-body"><h3>${esc(c.t)}</h3><p>${esc(c.d)}</p></div>
+  </article>`;
+}
+function schemeCard(s,i){
+  return `<article class="icard scheme" data-title="${esc(s.title.toLowerCase())}">
+    <div class="icard-img" data-img="${s.img}"><span class="chip">${esc(s.tag)}</span></div>
+    <div class="icard-body">
+      <h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p>
+      <ul>${s.points.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>
+      <div class="icard-foot">
+        <div class="amount">${esc(s.amount)}<small>${esc(s.period)}</small></div>
+        <button class="btn btn-green" onclick="applyFor(${i})">Apply Now</button>
+      </div>
+    </div></article>`;
+}
+$("schemeGrid").innerHTML=schemes.map(schemeCard).join("");
+$("featuredGrid").innerHTML=schemes.slice(0,3).map((s,i)=>schemeCard(s,i)).join("");
+$("aboutGrid").innerHTML=aboutCards.map(infoCard).join("");
+$("benefitGrid").innerHTML=benefits.map(infoCard).join("");
+$("helpGrid").innerHTML=helpCards.map(infoCard).join("");
+$("steps").innerHTML=stepsData.map((s,i)=>`
+  <div class="step ${s.s}"><div class="si" data-img="${s.img}"></div>
+  <div class="sb"><b>${i+1}. ${esc(s.t)}</b>${esc(s.d)}</div></div>`).join("");
+$("faqList").innerHTML=faqs.map(f=>`
+  <div class="faq"><button onclick="this.parentElement.classList.toggle('open')">${esc(f[0])}<span>＋</span></button><div>${esc(f[1])}</div></div>`).join("");
+applyBgs();
+
+/* ---------- alerts ---------- */
+let dismissed=[];
+try{dismissed=JSON.parse(localStorage.getItem("asrDismissed"))||[]}catch(e){}
+function renderAlerts(){
+  const list=alertsData.map((a,i)=>({a,i})).filter(o=>!dismissed.includes(o.i));
+  $("alertList").innerHTML=list.length?list.map(({a,i})=>`
+    <div class="alert ${a.c}"><span class="ai">${a.i}</span>
+    <div><h4>${esc(a.t)}</h4><p>${esc(a.p)}</p></div>
+    <button class="x" onclick="dismissAlert(${i})" aria-label="Dismiss">×</button></div>`).join("")
+    :`<div class="empty">No alerts. Use "Restore all" to bring them back.</div>`;
+  const b=document.getElementById("alertBadge");
+  document.querySelector(".top-actions .dot").style.display=list.length?"block":"none";
+}
+function dismissAlert(i){dismissed.push(i);try{localStorage.setItem("asrDismissed",JSON.stringify(dismissed))}catch(e){}renderAlerts()}
+function restoreAlerts(){dismissed=[];try{localStorage.removeItem("asrDismissed")}catch(e){}renderAlerts()}
+renderAlerts();
+
+/* ---------- search ---------- */
+$("searchInput").addEventListener("input",function(){
+  const q=this.value.trim().toLowerCase();
+  if(!q){document.querySelectorAll("#schemeGrid .scheme").forEach(c=>c.classList.remove("hide"));$("noResult").classList.add("hide");return}
+  if(/^asr\//i.test(q)){go("applications");return}
+  go("scholarships");
+  let n=0;
+  document.querySelectorAll("#schemeGrid .scheme").forEach(c=>{
+    const m=c.dataset.title.includes(q)||c.textContent.toLowerCase().includes(q);
+    c.classList.toggle("hide",!m);if(m)n++;
+  });
+  $("noResult").classList.toggle("hide",n>0);
+});
+
+/* ---------- application form ---------- */
+const sel=$("schemeSelect");
+sel.innerHTML=`<option value="">Select a scholarship</option>`+schemes.map(s=>`<option value="${esc(s.title)}">${esc(s.title)}</option>`).join("");
+
+function applyFor(i){
+  go("registration");
+  sel.value=schemes[i].title;
+  sel.dispatchEvent(new Event("change"));
+  setTimeout(()=>$("studentName").focus(),500);
+  toast(schemes[i].title+" selected. Complete the form below.");
+}
+sel.addEventListener("change",function(){
+  if(this.value){$("selText").textContent=this.value;$("selBox").classList.add("show")}
+  else{$("selText").textContent="No scholarship selected";$("selBox").classList.remove("show")}
+});
+function clearScheme(){sel.value="";sel.dispatchEvent(new Event("change"));sel.focus()}
+
+function validateFiles(){
+  const ids=["communityCertificate","incomeCertificate","marksMemo","bankPassbook"];
+  const ok=["pdf","jpg","jpeg","png"],max=2*1024*1024;
+  for(const id of ids){
+    const input=$(id),f=input.files[0];
+    if(!f){toast("Please upload all required documents.");input.focus();return false}
+    if(!ok.includes(f.name.split(".").pop().toLowerCase())){toast("Only PDF, JPG and PNG documents are allowed.");input.focus();return false}
+    if(f.size>max){toast(f.name+" is larger than 2 MB.");input.focus();return false}
+  }
+  return true;
+}
+const maskAadhaar=a=>"XXXX-XXXX-"+a.slice(-4);
+const maskAcc=a=>a.length<=4?a:"*".repeat(a.length-4)+a.slice(-4);
+function newId(){
+  return `ASR/MAN/${String(new Date().getFullYear()).slice(-2)}/${Date.now().toString().slice(-6)}${Math.floor(100+Math.random()*900)}`;
+}
+
+let apps=[];
+try{apps=JSON.parse(localStorage.getItem("asrManualApplications"))||[]}catch(e){}
+const saveApps=()=>{try{localStorage.setItem("asrManualApplications",JSON.stringify(apps))}catch(e){}};
+
+$("form").addEventListener("submit",function(e){
+  e.preventDefault();
+  if(!sel.value){toast("Please select a scholarship scheme.");sel.focus();return}
+  if(!this.checkValidity()){this.reportValidity();return}
+  if(!validateFiles())return;
+  const v=id=>$(id).value.trim();
+  const a={
+    id:newId(),scheme:sel.value,studentName:v("studentName"),fatherName:v("fatherName"),
+    dob:v("dob"),gender:v("gender"),mobile:v("mobile"),email:v("email"),
+    aadhaar:maskAadhaar(v("aadhaar")),community:v("community"),address:v("address"),
+    institution:v("institution"),course:v("course"),year:v("year"),marks:v("marks"),income:v("income"),
+    admissionNumber:v("admissionNumber")||"Not provided",
+    accountHolder:v("accountHolder"),accountNumber:maskAcc(v("accountNumber")),
+    ifsc:v("ifsc").toUpperCase(),bankName:v("bankName"),
+    submittedOn:new Date().toLocaleString("en-IN"),status:"Submitted"
+  };
+  apps.unshift(a);saveApps();renderApps();
+  this.reset();clearScheme();go("applications");
+  toast("Application submitted successfully: "+a.id);
+});
+$("form").addEventListener("reset",()=>setTimeout(clearScheme,0));
+
+function renderApps(){
+  if(!apps.length){$("appBody").innerHTML="";$("emptyState").style.display="block";return}
+  $("emptyState").style.display="none";
+  $("appBody").innerHTML=apps.map(a=>`<tr>
+    <td><strong>${esc(a.id)}</strong></td><td>${esc(a.studentName)}</td><td>${esc(a.scheme)}</td>
+    <td>${esc(a.submittedOn)}</td><td><span class="status">${esc(a.status)}</span></td>
+    <td><button class="abtn" onclick="viewApp('${esc(a.id)}')">View</button>
+        <button class="abtn del" onclick="delApp('${esc(a.id)}')">Delete</button></td></tr>`).join("");
+}
+function viewApp(id){
+  const a=apps.find(x=>x.id===id);if(!a)return;
+  const rows=[["Application ID",a.id],["Scholarship",a.scheme],["Student Name",a.studentName],["Father/Guardian",a.fatherName],
+    ["Date of Birth",a.dob],["Gender",a.gender],["Mobile",a.mobile],["Email",a.email||"Not provided"],["Aadhaar",a.aadhaar],
+    ["Community/Tribe",a.community],["Address",a.address],["Institution",a.institution],["Class/Course",a.course],
+    ["Current Year",a.year],["Previous Marks",a.marks+"%"],["Annual Income","₹"+Number(a.income).toLocaleString("en-IN")],
+    ["Admission Number",a.admissionNumber],["Account Holder",a.accountHolder],["Account Number",a.accountNumber],
+    ["IFSC",a.ifsc],["Bank Name",a.bankName],["Submitted On",a.submittedOn],["Status",a.status]];
+  $("details").innerHTML=rows.map(([l,v])=>`<div class="drow"><strong>${esc(l)}</strong><span>${esc(v)}</span></div>`).join("");
+  $("modal").classList.add("show");
+}
+function delApp(id){
+  const a=apps.find(x=>x.id===id);if(!a)return;
+  if(!confirm("Delete application "+a.id+"?"))return;
+  apps=apps.filter(x=>x.id!==id);saveApps();renderApps();toast("Application deleted.");
+}
+function closeModal(){$("modal").classList.remove("show")}
+$("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+renderApps();
+
+/* ---------- toast ---------- */
+let tt;
+function toast(m){
+  const t=$("toast");t.textContent=m;t.classList.add("show");
+  clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),3500);
+}
+
+/* ---------- initial route ---------- */
+go(location.hash.replace("#","")||"home");
+</script>
+</body>
+</html>
